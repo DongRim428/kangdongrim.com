@@ -319,6 +319,27 @@ html.in-on{background:#EE8834}
   .card{border-radius:calc(14*100cqw/375)}
   .el[data-a="ticket"].tk-up:hover{translate:none;scale:none;filter:none}
 }
+/* 768px and below: the work page's back button and next-project button are 35% smaller */
+@media (max-width:768px){
+  .dfab{width:31.2px}
+  .dnext-btn{gap:7.9px;padding:11.1px 19px;font-size:13.7px}
+  .dnext-btn svg{width:11.1px;height:11.1px}
+}
+/* 768px and below: a slim one-row header in fixed px (half the old two-row height): logo left, menu centred, LinkedIn right */
+@media (max-width:768px){
+  #st-nav{aspect-ratio:auto;height:68px}
+  #st-nav .mo[style*="--mw:38.4"]{left:2px;top:20.8px;width:35.2px;height:26.4px}
+  #st-nav .mo[style*="--mx:273"]{left:calc(100% - 62px);top:23.5px;width:60.2px;height:20.9px}
+  #st-nav .mo[style*="--my:66"]{left:calc(50% - 111.6px);top:14.8px;width:223.2px;height:38.4px}
+  #st-nav .hs[data-go="home"]{left:0;top:12px;width:44px;height:44px}
+  #st-nav .hs[data-go="work"],#st-nav .hs[data-go="about"],#st-nav .hs[data-go="cv"],#st-nav .nav-pill{
+    left:calc(50% - 111.6px + (var(--x) - 755)*.6px);top:calc(14.8px + (var(--y) - 44.8)*.6px);width:calc(var(--w)*.6px);height:calc(var(--h)*.6px)}
+  #st-nav .hx{left:calc(100% - 66px);top:14px;width:66px;height:40px}
+  #st-nav .np{gap:5.4px}
+  #st-nav .np svg{width:13.8px;height:13.8px}
+  #st-nav .np b{font-size:10.8px}
+}
+@media (max-width:359px){#st-nav .mo[style*="--mx:273"],#st-nav .hx{display:none}}
 /* 769–1344px: the header stops shrinking with the 1920 frame. It keeps the size it has at 1344px (×.7):
    logo on the left edge, menu centred, LinkedIn on the right edge */
 @media (min-width:769px) and (max-width:1344px){
