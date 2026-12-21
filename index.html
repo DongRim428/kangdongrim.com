@@ -179,6 +179,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .detail[data-p="bx"]{--pc:#C9A24B;--pc-ink:#E3C57E;--pc-soft:#3E3838;scrollbar-color:#8A7444 transparent}
 .detail[data-p="bx"]::-webkit-scrollbar-thumb{background:#8A7444}
 .detail[data-p="bx"] .rl-stack{max-width:1883px}
+/* phones: the Dromis, Uniconvert and BX intros play 1.75x bigger; Uniconvert's mascot and coins move in so they stay on screen */
+@media (max-width:768px){
+  .dr-in{--D:24.5vw}.dr-logo{width:70vw}
+  .uc-logo{width:77vw}
+  .uc-mascot{width:16.6vw;left:-3%;bottom:150%}
+  .uc-coin.c1{width:11.2vw;right:-4%;bottom:170%}
+  .uc-coin.c2{width:14.9vw;right:-2%;top:190%}
+  .uc-coin.c3{width:13.1vw;left:0;top:200%}
+  .bx-in{gap:3.85vw}.bx-hc{width:50.8vw}.bx-iic{width:45.5vw}.bx-rule{width:73.5vw}.bx-shoot{width:80.5vw}
+}
 .rl-stack{max-width:1920px;margin:0 auto;line-height:0}
 .rl-stack img{display:block;width:100%;height:auto;max-width:none}
 .rl-stack img:last-child{border-radius:0 0 12px 12px}
@@ -1097,8 +1107,12 @@ document.querySelectorAll('#abRoot [data-work]').forEach(a=>a.addEventListener('
     const vw=S.clientWidth||innerWidth, vh=S.clientHeight||innerHeight, k=Math.min(vh/1080, vw/(vw<vh?1100:1920)), b=e=>e.dataset.b.split(',').map(Number);
     S.querySelectorAll(':scope>[data-b]').forEach(e=>{
       // the little accent marks belong to the wordmark: they follow the logo's centre, not the screen
-      const [x,y,w,h]=b(e), [ax,ay]=e.classList.contains('tick')?[960,514]:[x+w/2,y+h/2], L=ax/1920*vw+(x+w/2-ax)*k-w*k/2, T=ay/1080*vh+(y+h/2-ay)*k-h*k/2;
-      Object.assign(e.style,{left:L+'px',top:T+'px',width:w*k+'px',height:e.tagName==='IMG'?'auto':h*k+'px'});
+      // the two background glows touch the cover's edges: they stay pinned to the same screen corner (bigger on a tall phone),
+      // so their soft edge never ends in a hard line in the middle of the screen
+      const [x,y,w,h]=b(e), bgI=e.classList.contains('bg'), kk=bgI&&vw<vh?k*1.7:k,
+        [ax,ay]=e.classList.contains('tick')?[960,514]:bgI?[x<=0?0:x+w>=1920?1920:x+w/2,y<=0?0:y+h>=1080?1080:y+h/2]:[x+w/2,y+h/2],
+        L=ax/1920*vw+(x-ax)*kk, T=ay/1080*vh+(y-ay)*kk;
+      Object.assign(e.style,{left:L+'px',top:T+'px',width:w*kk+'px',height:e.tagName==='IMG'?'auto':h*kk+'px'});
       e.querySelectorAll('[data-b]').forEach(c=>{const [cx,cy,cw]=b(c);Object.assign(c.style,{left:(cx-x)*k+'px',top:(cy-y)*k+'px',width:cw*k+'px'});});
     });
   }
@@ -1191,11 +1205,15 @@ document.querySelectorAll('#abRoot [data-work]').forEach(a=>a.addEventListener('
   /* ---------- intro ---------- */
   const intro=document.getElementById('intro');let introTl=null;const EXIT=2.35;
   // size each word so it runs the full screen height: the same gap at the top as at the bottom (3vh), nothing clipped
+  // on a tall narrow phone that size is wider than half the screen and the letters get cut at the sides,
+  // so the size is also capped by the width; the words then sit in the middle with equal space above and below
   function fitBig(){
-    const max=innerHeight*.94;
-    intro.querySelectorAll('.big').forEach(b=>{b.style.fontSize='';
-      const fs=parseFloat(getComputedStyle(b).fontSize), h=b.offsetHeight;
-      if(h)b.style.fontSize=(fs*max/h)+'px';});
+    const max=innerHeight*.94, cap=innerWidth*.38, bs=[...intro.querySelectorAll('.big')];let tall=0,capped=false;
+    bs.forEach(b=>{b.style.fontSize='';b.style.bottom='';
+      const fs=parseFloat(getComputedStyle(b).fontSize), h=b.offsetHeight;if(!h)return;
+      let f=fs*max/h;if(f>cap){f=cap;capped=true;}
+      b.style.fontSize=f+'px';tall=Math.max(tall,h*f/fs);});
+    if(capped)bs.forEach(b=>{b.style.bottom=((innerHeight-tall)/2)+'px';});
   }
   addEventListener('resize',()=>{if(!intro.hidden)fitBig();});
   if(document.fonts)document.fonts.ready.then(()=>{if(!intro.hidden)fitBig();});
